@@ -59,44 +59,51 @@ test {
     useJUnitPlatform()
 }
 
-// P2-2E: run the full common test source set again; there is no include whitelist.
-// P2-2C/BO/EO/EBG/EXT/C archive files stay in the source tree but are not compiled:
-// they still reference removed render/presentation types and are tracked as 0-test archives.
+// P2-2E: the full common test source set is compiled again; there is no
+// include whitelist.
+//
+// Archive decision (2026-11-22): the 38 files below are 1.21.1-era orphan
+// tests that still target render/presentation types removed by the 26.3
+// geometry pipeline. They are kept in the source tree as reference but are
+// intentionally not compiled. Restoring them requires rewriting them
+// against the current outline/presentation contracts, which is outside
+// this comment/test-hygiene round; do not re-enable or relocate them
+// without a dedicated restoration task.
 sourceSets.test.java {
     // P2-2C render archives (3).
     exclude 'nx/pingwheel/common/render/WheelOpacityTest.java'
     exclude 'nx/pingwheel/common/render/WheelOverlayRendererLayoutTest.java'
     exclude 'nx/pingwheel/common/render/RenderColorPolicyTest.java'
 
-    // BO archives (3).
+    // Block-outline archives, batch 1 (3).
     exclude 'nx/pingwheel/common/client/outline/BlockModelOutlineRouteModeIsolationTest.java'
     exclude 'nx/pingwheel/common/client/outline/BlockOutlineSelectionTest.java'
     exclude 'nx/pingwheel/common/client/outline/BlockModelOutlineRouteTest.java'
 
-    // BO archives (3).
+    // Block-outline archives, batch 2 (3).
     exclude 'nx/pingwheel/common/client/outline/BlockOutlineStateTest.java'
     exclude 'nx/pingwheel/common/client/outline/BlockModelOutlineStateTest.java'
     exclude 'nx/pingwheel/common/client/outline/BlockModelRenderSeedTest.java'
 
-    // BO archives (4).
+    // Block-outline archives, batch 3 (4).
     exclude 'nx/pingwheel/common/client/outline/BlockOutlineFrameStateTest.java'
     exclude 'nx/pingwheel/common/client/outline/BlockOutlineRenderTypeTest.java'
     exclude 'nx/pingwheel/common/client/outline/BlockDisplayPlacementTest.java'
     exclude 'nx/pingwheel/common/client/outline/BlockPresentationCoverageTrackerTest.java'
 
-    // EO archives (4).
+    // Entity-outline archives (4).
     exclude 'nx/pingwheel/common/client/outline/EntityOutlineSelectionTest.java'
     exclude 'nx/pingwheel/common/client/outline/EntityOutlineLocatorResolverTest.java'
     exclude 'nx/pingwheel/common/client/outline/EntityOutlineRenderDecisionTest.java'
     exclude 'nx/pingwheel/common/client/outline/EntityOutlineFrameStateTest.java'
 
-    // EBG/EXT archives (4).
+    // Entity-block-geometry / external-block archives (4).
     exclude 'nx/pingwheel/common/client/outline/EntityBlockGeometryTransformTest.java'
     exclude 'nx/pingwheel/common/client/outline/EntityBlockGeometryRunnerTest.java'
     exclude 'nx/pingwheel/common/client/outline/ExternalBlockOutlineSelectionTest.java'
     exclude 'nx/pingwheel/common/client/outline/VoxelShapeRenderUtilTest.java'
 
-    // C archives (17).
+    // Compatibility / deferred-integration archives (17).
     exclude 'nx/pingwheel/common/client/outline/AabbOutlineMaskTest.java'
     exclude 'nx/pingwheel/common/client/outline/EntityBlockGeometrySourceRegistryTest.java'
     exclude 'nx/pingwheel/common/client/outline/EntityOutlineRunnerTest.java'
@@ -116,7 +123,7 @@ sourceSets.test.java {
     exclude 'nx/pingwheel/common/client/outline/FlywheelTransformMathTest.java'
 }
 
-// P1-1..P1-3D focused tests are enabled; full-suite restoration is P2.
+// Focused tests are enabled; the full common suite is the default gate (P2-2E complete).
 tasks.named('test') {
     enabled = true
 }
