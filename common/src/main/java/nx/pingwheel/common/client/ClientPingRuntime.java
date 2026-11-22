@@ -591,8 +591,12 @@ public final class ClientPingRuntime {
 		PingInteractionPhase phase,
 		boolean selectionFresh,
 		WheelSelection consumedSelection,
-		WheelSelection lastSelection
+		WheelSelection lastSelection,
+		boolean hudHidden
 	) {
+		if (!keyDown && phase == PingInteractionPhase.WHEEL_OPEN && hudHidden) {
+			return WheelSelection.NONE;
+		}
 		if (!keyDown && phase == PingInteractionPhase.WHEEL_OPEN && !selectionFresh) {
 			return lastSelection;
 		}
@@ -615,11 +619,28 @@ public final class ClientPingRuntime {
 		boolean selectionFresh = wheelSelectionFresh;
 		clearWheelSelection();
 
+		boolean wheelReleaseWithHiddenHud = false;
+
+		if (!keyDown && machine.phase() == PingInteractionPhase.WHEEL_OPEN) {
+			Minecraft game = Minecraft.getInstance();
+			wheelReleaseWithHiddenHud = game != null
+				&& game.gui != null
+				&& game.gui.hud != null
+				&& game.gui.hud.isHidden();
+		}
+
 		boolean staleRelease = !keyDown
 			&& machine.phase() == PingInteractionPhase.WHEEL_OPEN
-			&& !selectionFresh;
+			&& !selectionFresh
+			&& !wheelReleaseWithHiddenHud;
+
+		if (wheelReleaseWithHiddenHud) {
+			logger.debug("wheel release suppressed: HUD hidden");
+		}
+
 		consumedSelection = resolveWheelReleaseSelection(
-			keyDown, machine.phase(), selectionFresh, consumedSelection, machine.selection());
+			keyDown, machine.phase(), selectionFresh, consumedSelection, machine.selection(),
+			wheelReleaseWithHiddenHud);
 
 		if (staleRelease) {
 			// A raw release can arrive after the render-frame advance but before the

@@ -43,7 +43,7 @@ class ClientPingRuntimeTest {
 		WheelSelection sector = WheelSelection.sector(pingType("attention"));
 
 		WheelSelection resolved = ClientPingRuntime.resolveWheelReleaseSelection(
-			false, PingInteractionPhase.WHEEL_OPEN, false, WheelSelection.NONE, sector);
+			false, PingInteractionPhase.WHEEL_OPEN, false, WheelSelection.NONE, sector, false);
 
 		assertEquals(sector, resolved);
 	}
@@ -51,7 +51,7 @@ class ClientPingRuntimeTest {
 	@Test
 	void staleReleaseReusesCenter() {
 		WheelSelection resolved = ClientPingRuntime.resolveWheelReleaseSelection(
-			false, PingInteractionPhase.WHEEL_OPEN, false, WheelSelection.NONE, WheelSelection.CENTER);
+			false, PingInteractionPhase.WHEEL_OPEN, false, WheelSelection.NONE, WheelSelection.CENTER, false);
 
 		assertSame(WheelSelection.CENTER, resolved);
 	}
@@ -59,7 +59,7 @@ class ClientPingRuntimeTest {
 	@Test
 	void staleReleaseWithoutLastSelectionStaysNone() {
 		WheelSelection resolved = ClientPingRuntime.resolveWheelReleaseSelection(
-			false, PingInteractionPhase.WHEEL_OPEN, false, WheelSelection.NONE, WheelSelection.NONE);
+			false, PingInteractionPhase.WHEEL_OPEN, false, WheelSelection.NONE, WheelSelection.NONE, false);
 
 		assertSame(WheelSelection.NONE, resolved);
 	}
@@ -69,7 +69,7 @@ class ClientPingRuntimeTest {
 		WheelSelection sector = WheelSelection.sector(pingType("attention"));
 
 		WheelSelection resolved = ClientPingRuntime.resolveWheelReleaseSelection(
-			false, PingInteractionPhase.WHEEL_OPEN, true, sector, WheelSelection.CENTER);
+			false, PingInteractionPhase.WHEEL_OPEN, true, sector, WheelSelection.CENTER, false);
 
 		assertEquals(sector, resolved);
 	}
@@ -79,7 +79,7 @@ class ClientPingRuntimeTest {
 		WheelSelection sector = WheelSelection.sector(pingType("attention"));
 
 		WheelSelection resolved = ClientPingRuntime.resolveWheelReleaseSelection(
-			false, PingInteractionPhase.WHEEL_OPEN, true, WheelSelection.NONE, sector);
+			false, PingInteractionPhase.WHEEL_OPEN, true, WheelSelection.NONE, sector, false);
 
 		assertSame(WheelSelection.NONE, resolved);
 	}
@@ -89,7 +89,7 @@ class ClientPingRuntimeTest {
 		WheelSelection sector = WheelSelection.sector(pingType("attention"));
 
 		WheelSelection resolved = ClientPingRuntime.resolveWheelReleaseSelection(
-			true, PingInteractionPhase.WHEEL_OPEN, false, WheelSelection.NONE, sector);
+			true, PingInteractionPhase.WHEEL_OPEN, false, WheelSelection.NONE, sector, false);
 
 		assertSame(WheelSelection.NONE, resolved);
 	}
@@ -99,9 +99,67 @@ class ClientPingRuntimeTest {
 		WheelSelection sector = WheelSelection.sector(pingType("attention"));
 
 		WheelSelection resolved = ClientPingRuntime.resolveWheelReleaseSelection(
-			false, PingInteractionPhase.PRESSED, false, WheelSelection.NONE, sector);
+			false, PingInteractionPhase.PRESSED, false, WheelSelection.NONE, sector, false);
 
 		assertSame(WheelSelection.NONE, resolved);
+	}
+
+	@Test
+	void hiddenHudSuppressesStaleSectorFallback() {
+		WheelSelection sector = WheelSelection.sector(pingType("attention"));
+
+		WheelSelection resolved = ClientPingRuntime.resolveWheelReleaseSelection(
+			false, PingInteractionPhase.WHEEL_OPEN, false, WheelSelection.NONE, sector, true);
+
+		assertSame(WheelSelection.NONE, resolved);
+	}
+
+	@Test
+	void hiddenHudSuppressesFreshSector() {
+		WheelSelection sector = WheelSelection.sector(pingType("attention"));
+
+		WheelSelection resolved = ClientPingRuntime.resolveWheelReleaseSelection(
+			false, PingInteractionPhase.WHEEL_OPEN, true, sector, WheelSelection.CENTER, true);
+
+		assertSame(WheelSelection.NONE, resolved);
+	}
+
+	@Test
+	void hiddenHudSuppressesFreshCenter() {
+		WheelSelection resolved = ClientPingRuntime.resolveWheelReleaseSelection(
+			false, PingInteractionPhase.WHEEL_OPEN, true, WheelSelection.CENTER, WheelSelection.NONE, true);
+
+		assertSame(WheelSelection.NONE, resolved);
+	}
+
+	@Test
+	void visibleHudStaleReleaseStillReusesLastSector() {
+		WheelSelection sector = WheelSelection.sector(pingType("attention"));
+
+		WheelSelection resolved = ClientPingRuntime.resolveWheelReleaseSelection(
+			false, PingInteractionPhase.WHEEL_OPEN, false, WheelSelection.NONE, sector, false);
+
+		assertEquals(sector, resolved);
+	}
+
+	@Test
+	void holdWithHiddenHudKeepsConsumedSelection() {
+		WheelSelection sector = WheelSelection.sector(pingType("attention"));
+
+		WheelSelection resolved = ClientPingRuntime.resolveWheelReleaseSelection(
+			true, PingInteractionPhase.WHEEL_OPEN, false, sector, WheelSelection.CENTER, true);
+
+		assertEquals(sector, resolved);
+	}
+
+	@Test
+	void nonWheelPhaseWithHiddenHudKeepsConsumedSelection() {
+		WheelSelection sector = WheelSelection.sector(pingType("attention"));
+
+		WheelSelection resolved = ClientPingRuntime.resolveWheelReleaseSelection(
+			false, PingInteractionPhase.PRESSED, false, sector, WheelSelection.CENTER, true);
+
+		assertEquals(sector, resolved);
 	}
 
 	private static PingType pingType(String id) {
