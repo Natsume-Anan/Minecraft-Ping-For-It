@@ -44,7 +44,14 @@ public class PlatformClientEventServiceImpl implements IPlatformClientEventServi
 	public void registerHudRenderEvent(HudRenderCallback callback) {
 		Identifier layerId = Identifier.fromNamespaceAndPath(
 			MOD_ID, "hud-layer-" + HUD_LAYER_COUNTER.incrementAndGet());
-		HudElementRegistry.addLast(layerId, (graphics, deltaTracker) -> callback.render(graphics, deltaTracker));
+		// HudElementRegistry.addLast does not inherit a vanilla render condition, so
+		// F1 would otherwise keep this layer alive (and, with an in-game UI open,
+		// draw it behind the screen). Match Forge's !Hud.isHidden() gate.
+		HudElementRegistry.addLast(layerId, (graphics, deltaTracker) -> {
+			if (!Minecraft.getInstance().gui.hud.isHidden()) {
+				callback.render(graphics, deltaTracker);
+			}
+		});
 	}
 
 	@Override

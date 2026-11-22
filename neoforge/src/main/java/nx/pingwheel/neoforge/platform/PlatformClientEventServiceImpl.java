@@ -50,7 +50,13 @@ public class PlatformClientEventServiceImpl implements IPlatformClientEventServi
 		Identifier layerId = Identifier.fromNamespaceAndPath(
 			MOD_ID, "hud-layer-" + HUD_LAYER_COUNTER.incrementAndGet());
 		modBus.addListener((RegisterGuiLayersEvent event) ->
-			event.registerAboveAll(layerId, (graphics, delta) -> callback.render(graphics, delta)));
+			// Modded GUI layers have no built-in visibility gate; without this check
+			// F1 would keep drawing the layer. Match Forge's POST_SLEEP_STACK gate.
+			event.registerAboveAll(layerId, (graphics, delta) -> {
+				if (!Minecraft.getInstance().gui.hud.isHidden()) {
+					callback.render(graphics, delta);
+				}
+			}));
 	}
 
 	@Override
