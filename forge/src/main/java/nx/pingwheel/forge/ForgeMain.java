@@ -85,20 +85,22 @@ public final class ForgeMain {
 	}
 
 	private static void registerChannels() {
-		PlatformNetworkServiceImpl.CHANNEL_MAP.put(PingLocationC2SPacket.PACKET_ID, PING_LOCATION_CHANNEL_C2S);
-		PlatformNetworkServiceImpl.CHANNEL_MAP.put(PingLocationS2CPacket.PACKET_ID, PING_LOCATION_CHANNEL_S2C);
-		PlatformNetworkServiceImpl.CHANNEL_MAP.put(UpdateChannelC2SPacket.PACKET_ID, UPDATE_CHANNEL_C2S);
-		PlatformNetworkServiceImpl.CHANNEL_MAP.put(MarkerCreateC2SPacket.PACKET_ID, MARKER_CREATE_CHANNEL_C2S);
-		PlatformNetworkServiceImpl.CHANNEL_MAP.put(RateLimitPolicyS2CPacket.PACKET_ID, RATE_LIMIT_POLICY_CHANNEL_S2C);
-		PlatformNetworkServiceImpl.CHANNEL_MAP.put(SyncDurationPolicyS2CPacket.PACKET_ID, SYNC_DURATION_POLICY_CHANNEL_S2C);
-		PlatformNetworkServiceImpl.CHANNEL_MAP.put(ServerConfigRequestC2SPacket.PACKET_ID, SERVER_CONFIG_REQUEST_CHANNEL_C2S);
-		PlatformNetworkServiceImpl.CHANNEL_MAP.put(ServerConfigUpdateC2SPacket.PACKET_ID, SERVER_CONFIG_UPDATE_CHANNEL_C2S);
-		PlatformNetworkServiceImpl.CHANNEL_MAP.put(ServerConfigSnapshotS2CPacket.PACKET_ID, SERVER_CONFIG_SNAPSHOT_CHANNEL_S2C);
-		PlatformNetworkServiceImpl.CHANNEL_MAP.put(MarkerRemoveC2SPacket.PACKET_ID, MARKER_REMOVE_CHANNEL_C2S);
-		PlatformNetworkServiceImpl.CHANNEL_MAP.put(MarkerCreatedS2CPacket.PACKET_ID, MARKER_CREATED_CHANNEL_S2C);
-		PlatformNetworkServiceImpl.CHANNEL_MAP.put(MarkerRemovedS2CPacket.PACKET_ID, MARKER_REMOVED_CHANNEL_S2C);
-		PlatformNetworkServiceImpl.CHANNEL_MAP.put(MarkerRejectedS2CPacket.PACKET_ID, MARKER_REJECTED_CHANNEL_S2C);
-		PlatformNetworkServiceImpl.CHANNEL_MAP.put(MarkerWinnerChangedS2CPacket.PACKET_ID, MARKER_WINNER_CHANGED_CHANNEL_S2C);
+		PlatformNetworkServiceImpl.register(PingLocationC2SPacket.PACKET_ID, PING_LOCATION_CHANNEL_C2S);
+		PlatformNetworkServiceImpl.register(PingLocationS2CPacket.PACKET_ID, PING_LOCATION_CHANNEL_S2C);
+		PlatformNetworkServiceImpl.register(UpdateChannelC2SPacket.PACKET_ID, UPDATE_CHANNEL_C2S);
+		PlatformNetworkServiceImpl.register(MarkerCreateC2SPacket.PACKET_ID, MARKER_CREATE_CHANNEL_C2S);
+		PlatformNetworkServiceImpl.register(RateLimitPolicyS2CPacket.PACKET_ID, RATE_LIMIT_POLICY_CHANNEL_S2C);
+		PlatformNetworkServiceImpl.register(SyncDurationPolicyS2CPacket.PACKET_ID, SYNC_DURATION_POLICY_CHANNEL_S2C);
+		PlatformNetworkServiceImpl.register(ServerConfigRequestC2SPacket.PACKET_ID, SERVER_CONFIG_REQUEST_CHANNEL_C2S);
+		PlatformNetworkServiceImpl.register(ServerConfigUpdateC2SPacket.PACKET_ID, SERVER_CONFIG_UPDATE_CHANNEL_C2S);
+		PlatformNetworkServiceImpl.register(ServerConfigSnapshotS2CPacket.PACKET_ID, SERVER_CONFIG_SNAPSHOT_CHANNEL_S2C);
+		PlatformNetworkServiceImpl.register(MarkerRemoveC2SPacket.PACKET_ID, MARKER_REMOVE_CHANNEL_C2S);
+		PlatformNetworkServiceImpl.register(MarkerCreatedS2CPacket.PACKET_ID, MARKER_CREATED_CHANNEL_S2C);
+		PlatformNetworkServiceImpl.register(MarkerRemovedS2CPacket.PACKET_ID, MARKER_REMOVED_CHANNEL_S2C);
+		PlatformNetworkServiceImpl.register(MarkerRejectedS2CPacket.PACKET_ID, MARKER_REJECTED_CHANNEL_S2C);
+		PlatformNetworkServiceImpl.register(MarkerWinnerChangedS2CPacket.PACKET_ID, MARKER_WINNER_CHANGED_CHANNEL_S2C);
+
+		PlatformNetworkServiceImpl.seal();
 
 		registerPacketHandler(PING_LOCATION_CHANNEL_C2S, PingLocationC2SPacket::readSafe,
 			CommonServer.INSTANCE::onPingLocationPacket);

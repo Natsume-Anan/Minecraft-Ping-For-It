@@ -14,11 +14,35 @@ import java.util.Map;
 
 public class PlatformNetworkServiceImpl implements IPlatformNetworkService {
 
-	public static final Map<Identifier, EventNetworkChannel> CHANNEL_MAP = new HashMap<>();
+	private static final Map<Identifier, EventNetworkChannel> CHANNEL_MAP = new HashMap<>();
+	private static volatile Map<Identifier, EventNetworkChannel> sealedChannels;
+
+	/** Registers one channel during mod construction; rejects writes after {@link #seal()}. */
+	public static void register(Identifier id, EventNetworkChannel channel) {
+		if (sealedChannels != null) {
+			throw new IllegalStateException("Forge network channels are already sealed");
+		}
+
+		CHANNEL_MAP.put(id, channel);
+	}
+
+	/** Publishes the immutable channel snapshot once all 14 channels are registered. */
+	public static void seal() {
+		if (sealedChannels == null) {
+			sealedChannels = Map.copyOf(CHANNEL_MAP);
+		}
+	}
+
+	/** Read-only lookup; null until sealed or for an unknown packet id. */
+	static EventNetworkChannel channel(Identifier id) {
+		var channels = sealedChannels;
+
+		return channels == null ? null : channels.get(id);
+	}
 
 	@Override
 	public void sendToClient(IPacket packet, ServerPlayer player) {
-		EventNetworkChannel channel = CHANNEL_MAP.get(packet.getId());
+		EventNetworkChannel channel = channel(packet.getId());
 
 		if (channel == null || !channel.isRemotePresent(player.connection.getConnection())) {
 			return;

@@ -18,7 +18,7 @@ public class ClientNetworkServiceImpl implements IClientNetworkService {
 			return;
 		}
 
-		EventNetworkChannel channel = PlatformNetworkServiceImpl.CHANNEL_MAP.get(packet.getId());
+		EventNetworkChannel channel = PlatformNetworkServiceImpl.channel(packet.getId());
 
 		if (channel == null || !channel.isRemotePresent(connection.getConnection())) {
 			return;

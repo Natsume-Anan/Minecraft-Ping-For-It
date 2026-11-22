@@ -61,9 +61,10 @@ def expandProps = [
     'version'                 : version,
     'java_version'            : java_version,
     'minecraft_version'       : minecraft_version,
-    'forge_version'           : forge_version,
-    'forge_loader_version'    : forge_loader_version,
-    'forge_compatible_range'  : forge_compatible_range,
+    'forge_version'                  : forge_version,
+    'forge_version_range'            : forge_version_range,
+    'forge_language_loader_version'  : forge_language_loader_version,
+    'forge_compatible_range'         : forge_compatible_range,
 ]
 
 def generateModMetadata = tasks.register('generateModMetadata', Sync) {
