@@ -16,7 +16,8 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": ["nx.pingwheel.fabric.FabricMain"],
-		"client": ["nx.pingwheel.fabric.FabricClient"]
+		"client": ["nx.pingwheel.fabric.FabricClient"],
+		"modmenu": ["nx.pingwheel.fabric.integration.ModMenuIntegration"]
 	},
 	"mixins": [
 		{

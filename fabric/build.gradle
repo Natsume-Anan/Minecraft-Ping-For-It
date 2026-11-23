@@ -15,6 +15,8 @@ java {
 repositories {
     mavenCentral()
     maven { url = uri('https://maven.fabricmc.net/') }
+    // Optional ModMenu integration (client-only compile against its API).
+    maven { url = uri('https://maven.terraformersmc.com/releases/') }
 }
 
 loom {
@@ -47,6 +49,15 @@ dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+    // Optional: ModMenu is not bundled or required at runtime; the entrypoint
+    // is simply ignored when ModMenu is absent.
+    // 26.3 uses Loom no-remap, so there are no mod* configurations; the
+    // client source set consumes the named ModMenu artifact directly.
+    clientCompileOnly("com.terraformersmc:modmenu:${modmenu_version}") {
+        // Only the ModMenu API classes are needed; its runtime Fabric API
+        // dependencies are already supplied by the Fabric API artifact.
+        transitive = false
+    }
     implementation(project(':common')) {
         transitive = false
     }
