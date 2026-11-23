@@ -960,6 +960,8 @@ F7 独立审查至少检查：
 
 #### 11.23.2 Forge P3 后续（5 项，未修）
 
+> 2026-11-23 更新：P3-A/B/D 已实施（`cb4fb6d`、`2672a14`），Fabric/NeoForge F1 门控已补（`8b31887`）；P3-C/E 维持“不改”。下表保留原始问题记录。
+
 | 编号 | 问题 | 影响 | 建议 | 风险 |
 | --- | --- | --- | --- | --- |
 | P3-A | F1 隐藏时轮盘释放会提交最后一次悬停扇区 | 仅 F1 + 轮盘边缘；跨 loader 行为差异 | 决定“抑制 F1 下的 release 提交”或“接受并写入文档” | 低 |
@@ -973,7 +975,7 @@ F7 独立审查至少检查：
 #### 11.23.3 运行时验证缺口（F5 残余，未运行时验证）
 
 - 双客户端：两玩家 winner、取消他人 marker、服务端 `RATE_LIMITED` 强制执行；
-- 专用服务器 + 客户端连接/退出重连；
+- 专用服务器 + 客户端连接/退出重连：阶段1 清单与判据见 §11.24（待实机）；
 - `displayTest` 版本不一致的服务器列表表现；
 - `improvedTransparency` fallback：用户确认单人无问题，但日志未出现 `improved transparency is ON`；
 - Fabric/NeoForge 的 F1/界面层叠对照；
@@ -993,6 +995,8 @@ F7 独立审查至少检查：
 - `docs/` 修改需要显式文档授权；README 是否按产品文档处理需用户确认。
 
 #### 11.23.6 代码 / 测试卫生
+
+> 2026-11-23 更新：两处边界注释与 38 归档测试决策已完成（`f3138e1`）；TestLevel 的 Proxy unchecked 提示按非阻塞保留。
 
 - `ClientConfigBounds.java:161-164` 注释 “one minute” 与 `MAX_MARKER_DISPLAY_DURATION = ServerConfigBounds.MAX_PING_DURATION = 3600` 不一致（注释 bug）。
 - `ServerConfigBounds.java:40-45` Javadoc 写 `[1, 60]`，实际 `MAX_PING_DURATION = 3600`（注释 bug）。
@@ -1019,3 +1023,60 @@ F7 独立审查至少检查：
 | 7 | 注释 bug + 38 归档测试处置 | 代码卫生，不阻塞发布 | 是否现在做 |
 
 建议：先完成 1（合并）与 2（发布信息）；3、5、7 可随合并前后小批处理；4 需要产品语义决定；6 单独立项。
+
+### 11.24 单独立项阶段1：专用服务器 + 单客户端矩阵（2026-11-23，待实机）
+
+> 2026-11-23 状态更新：§11.23.2 的 P3-A/P3-B/P3-D 已实施（`cb4fb6d`、`2672a14`），Fabric/NeoForge 的 F1 HUD 门控已补（`8b31887`）；§11.23.6 的配置注释与 38 归档测试决策已完成（`f3138e1`）。本节只覆盖“单独立项阶段1”；N7/WorldAware 仍按 §11.23.4 延后。
+
+**目标**：把“专用服务器 + 单客户端”从单人 integrated server 证据中分离出来，验证 server-authoritative transport、channel、配置快照、重连与单客户端 marker 路径。**不替代**双客户端矩阵。
+
+**覆盖 / 不覆盖**：
+
+| 路径 | 本阶段 | 说明 |
+| --- | --- | --- |
+| 专用服务器启动、14 channel 协商、join/leave | 覆盖 | server/client 日志 |
+| server config 快照、client config 加载 | 覆盖 | 配置同步/持久化 |
+| 单客户端 ping block/entity、marker 生命周期 | 覆盖 | 服务端权威路径 |
+| 断线重连、频道/策略重发 | 覆盖 | 同一客户端 |
+| 单玩家 winner/expiry | 覆盖 | server 权威 |
+| `/pingforit channel`、`/pingforit help` | 覆盖 | 客户端命令 |
+| 跨 sender winner、取消他人 marker、双端 HUD alpha | **不覆盖** | 阶段3（第二套 Forge 客户端） |
+| 跨维度声音/chat | **不覆盖** | 阶段3 |
+| `RATE_LIMITED` 服务端强制执行 | **不覆盖** | 正常客户端被 courtesy gate 先丢；只能源码/单测 |
+| `displayTest` 版本不一致 | **不覆盖** | 需两个 mod 版本；可单客户端看 server list |
+
+**前置条件**：
+
+- JDK 25 运行 Gradle；ForgeGradle `runServer` 需要 Java 8 launcher（本机已有 `~/.gradle/jdks/temurin-8-*`）。
+- `runs/forge-server/eula.txt` 中 `eula=true`；`runs/forge-server/server.properties` 为 `online-mode=false`、`server-port=25565`，且端口未被占用。
+- 当前 HEAD `f3138e1`（或之后仅文档提交）；本阶段不需要重新打 jar。
+- 旧世界可先备份；不要直接删除用户世界。
+
+**步骤**：
+
+1. 终端 A 启动 `:forge:runServer`（JDK 25 + 工作区 `GRADLE_USER_HOME`），等待 `Done (...)`。
+2. 终端 B 启动 `:forge:runClient`；主菜单 → 多人游戏 → 直接连接 → `localhost`（或 `127.0.0.1:25565`）。
+3. 加入检查：server `Dev joined`、`[PingForIt] Init`、`Saved config type=ServerConfig`；client `Init`、`Loaded config type=ClientConfig`、`bridge active`；debug 14 channel ACCEPTED；无 pingforit ERROR/FATAL。
+4. 基础 ping：block ping 出现 `send ping` / `marker created`，server debug 出现 marker create/winner/lifetime；entity ping 出现 `entity outline pass active`，HUD 可见。
+5. 命令/配置：`/pingforit channel`、`/pingforit channel <name>`、`/pingforit help`；确认 channel update、配置保存/重载。
+6. 重连：断开后重新加入；确认 channel 重新协商、server config 快照重发、旧 marker 不残留、无重复 marker。
+7. 退出：客户端退出到主菜单，服务器控制台 `stop`；确认保存/正常停止、无残留 Java 进程。
+8. 取证：保存 `runs/forge-server/logs/{latest,debug}.log`、`runs/forge-client/logs/{latest,debug}.log`；记录时间、步骤与截图/观察。
+
+**日志判据**：
+
+| 检查 | PASS 证据 | FAIL 证据 |
+| --- | --- | --- |
+| 服务器启动 | `[PingForIt] Init`、`Saved config type=ServerConfig`、`Done (` | pingforit ERROR/FATAL、服务器启动失败 |
+| 客户端启动 | `[PingForIt] Init`、`Loaded config type=ClientConfig`、`bridge active` | client 未加载、mixin/pipeline 失败 |
+| channel | debug 14 channels ACCEPTED | channel 缺失/拒绝、`Unknown channel` |
+| join/leave | `Dev joined`、退出正常 | 踢出、UUID 冲突、server 崩溃 |
+| ping/marker | `send ping`、`marker created`、server marker create/winner/lifetime | 只发不收、marker 不创建、`routing mixin inactive`/`pass failed` |
+| 命令/配置 | `Channel update`、配置保存/快照 | 命令报错、配置不同步 |
+| 重连 | 再次 join、channel/config 重发、无重复 marker | 重连后无 channel、旧 marker 残留 |
+
+已知非本模组噪声：`end_of_frame`（MC-310992）、`Assets URL ... union`、Realms JWT、PerfOS/WMI、Forge version check；不判 FAIL。
+
+**失败处理**：保存完整 server/client latest+debug；区分“专用服务器专属”与“单人 integrated server 也有”；dev 环境问题（端口、Java8 launcher、eula）先修环境，不改产品代码。
+
+**阶段出口**：本阶段通过后进入阶段2（Fabric ModMenu，S，先验证 ModMenu 21.0.1 artifact）；阶段3（第二套 Forge 客户端两玩家矩阵）与 N7 继续按 §11.23.4 单独立项。
