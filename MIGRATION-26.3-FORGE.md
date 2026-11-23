@@ -1080,3 +1080,11 @@ F7 独立审查至少检查：
 **失败处理**：保存完整 server/client latest+debug；区分“专用服务器专属”与“单人 integrated server 也有”；dev 环境问题（端口、Java8 launcher、eula）先修环境，不改产品代码。
 
 **阶段出口**：本阶段通过后进入阶段2（Fabric ModMenu，S，先验证 ModMenu 21.0.1 artifact）；阶段3（第二套 Forge 客户端两玩家矩阵）与 N7 继续按 §11.23.4 单独立项。
+
+#### 11.24.1 Forge dev server 日志噪声修正（2026-11-23）
+
+- **症状**：`runServer` 的 latest/debug 出现 `UnsupportedOperationException: Reflective setAccessible(true) disabled`、`IllegalAccessException ... jdk.internal.misc.Unsafe`、`NoClassDefFoundError ... io.netty.channel.kqueue/epoll.Native` 与 `AppenderLoggingException`（Log4j 在格式化 throwable 时再次加载失败的 Netty 类）。服务器仍 fallback 到 NIO 并 `Done`。
+- **归因**：Netty 4.2.16 在 Java 25 默认 `noUnsafe`，但 Forge dev run 的 `--sun-misc-unsafe-memory-access=allow` 翻转了该默认；同时 Windows 上 kqueue/epoll 原生传输不可用，DEBUG 级 throwable 触发 Log4j appender 报错。不是 pingforit 代码、协议或世界数据错误。
+- **修正**：`forge/build.gradle` 的 `runClient`/`runServer` dev JVM 增加 `-Dio.netty.noUnsafe=true` 与 `-Dio.netty.transport.noNative=true`；只影响 dev run，jar 不变。
+- **验证**：`:forge:runServer` 实测 `Done (0.268s)`；latest/debug 对 `ERROR`/`FATAL`/`AppenderLoggingException`/`NoClassDefFoundError` 的 grep 均为 0；Netty 走 NIO fallback。
+- **仍保留的预期噪声**：`SERVER IS RUNNING IN OFFLINE/INSECURE MODE`（测试用 `online-mode=false`）、`Assets URL ... union`、PerfOS/WMI、Forge version check；不判 FAIL。
