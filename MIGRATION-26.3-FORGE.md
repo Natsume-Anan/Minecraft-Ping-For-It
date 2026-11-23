@@ -1048,7 +1048,7 @@ F7 独立审查至少检查：
 **前置条件**：
 
 - JDK 25 运行 Gradle；ForgeGradle `runServer` 需要 Java 8 launcher（本机已有 `~/.gradle/jdks/temurin-8-*`）。
-- `runs/forge-server/eula.txt` 中 `eula=true`；`runs/forge-server/server.properties` 为 `online-mode=false`、`server-port=25565`，且端口未被占用。
+- `runs/forge-server/eula.txt` 中 `eula=true`；`runs/forge-server/server.properties` 为 `online-mode=false`、`server-port=25565`，且端口未被占用。测试服务器建议 `white-list=false`；若保持 `white-list=true`，先在服务器控制台执行 `whitelist add Dev`（离线模式 dev 用户名）。
 - 当前 HEAD `f3138e1`（或之后仅文档提交）；本阶段不需要重新打 jar。
 - 旧世界可先备份；不要直接删除用户世界。
 
@@ -1077,7 +1077,7 @@ F7 独立审查至少检查：
 
 已知非本模组噪声：`end_of_frame`（MC-310992）、`Assets URL ... union`、Realms JWT、PerfOS/WMI、Forge version check；不判 FAIL。
 
-**失败处理**：保存完整 server/client latest+debug；区分“专用服务器专属”与“单人 integrated server 也有”；dev 环境问题（端口、Java8 launcher、eula）先修环境，不改产品代码。
+**失败处理**：保存完整 server/client latest+debug；区分“专用服务器专属”与“单人 integrated server 也有”；dev 环境问题（端口、Java8 launcher、eula、白名单）先修环境，不改产品代码。`You are not white-listed on this server!` 先在服务器控制台执行 `whitelist off`（测试）或 `whitelist add Dev`（保留白名单）；不是 mod/mixin 错误。
 
 **阶段出口**：本阶段通过后进入阶段2（Fabric ModMenu，S，先验证 ModMenu 21.0.1 artifact）；阶段3（第二套 Forge 客户端两玩家矩阵）与 N7 继续按 §11.23.4 单独立项。
 
