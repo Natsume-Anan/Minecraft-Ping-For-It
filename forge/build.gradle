@@ -143,6 +143,14 @@ tasks.matching { it.name == 'runClient' || it.name == 'runServer' }.configureEac
     if (task.hasProperty('jvmArgs')) {
         task.jvmArgs('--sun-misc-unsafe-memory-access=allow')
         task.jvmArgs('--illegal-native-access=allow')
+        // Netty 4.2 defaults to noUnsafe on Java 25, but Forge's allow flag
+        // flips that default; force the safe path to avoid Netty's DEBUG
+        // reflection/Unsafe probe stack traces in dev logs.
+        task.jvmArgs('-Dio.netty.noUnsafe=true')
+        // Keep Netty from probing unsupported native transports (kqueue/epoll)
+        // on Windows; those failed class initializers otherwise make the Log4j
+        // debug appender throw while formatting the stack trace.
+        task.jvmArgs('-Dio.netty.transport.noNative=true')
     }
 
     def commonProject = project(':common')
