@@ -1087,4 +1087,4 @@ F7 独立审查至少检查：
 - **归因**：Netty 4.2.16 在 Java 25 默认 `noUnsafe`，但 Forge dev run 的 `--sun-misc-unsafe-memory-access=allow` 翻转了该默认；同时 Windows 上 kqueue/epoll 原生传输不可用，DEBUG 级 throwable 触发 Log4j appender 报错。不是 pingforit 代码、协议或世界数据错误。
 - **修正**：`forge/build.gradle` 的 `runClient`/`runServer` dev JVM 增加 `-Dio.netty.noUnsafe=true` 与 `-Dio.netty.transport.noNative=true`；只影响 dev run，jar 不变。
 - **验证**：`:forge:runServer` 实测 `Done (0.268s)`；latest/debug 对 `ERROR`/`FATAL`/`AppenderLoggingException`/`NoClassDefFoundError` 的 grep 均为 0；Netty 走 NIO fallback。
-- **仍保留的预期噪声**：`SERVER IS RUNNING IN OFFLINE/INSECURE MODE`（测试用 `online-mode=false`）、`Assets URL ... union`、PerfOS/WMI、Forge version check；不判 FAIL。
+- **仍保留的预期噪声**：`SERVER IS RUNNING IN OFFLINE/INSECURE MODE`（测试用 `online-mode=false`）、`Assets URL ... union`、PerfOS/WMI；不判 FAIL。Forge Version Check 可能因网络超时打印 `Failed to process update information` 的 WARN/堆栈，这是 Forge 的更新检查器，不是本模组；dev 测试可在 `runs/forge-*/config/fml.toml` 设 `versionCheck=false` 关闭。
