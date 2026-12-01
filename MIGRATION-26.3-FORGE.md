@@ -1103,4 +1103,15 @@ F7 独立审查至少检查：
 - **修正**：Pillow 转为真正的 PNG（128x128 RGBA，29966 B，SHA256 `7e450199aeeb337019f36358e3a508263d670857a95dbb3f9b394850537b8002`），保留 `icon.png` 文件名，三端共用。
 - **构建**：Forge `:forge:build` PASS（jar 847360 B），NeoForge `:neoforge:build` PASS（jar 855291 B）；两者 jar 内 `icon.png` 已核实为同一 PNG。Fabric 的 Gradle 构建仍受本沙箱 Loom split 限制；已把有效 PNG 复制到 `fabric/build/resources/main/icon.png` 供 dev 运行，完整 `:fabric:build` 需在 IDEA/可写环境复跑。
 - **待验证**：Fabric Client 重新打开 Mods 界面应不再出现 `Invalid mod icon`；Forge/Neo 的 Mod 列表图标也应正常。
+
+**阶段2收口（2026-12-01）**：用户确认 Fabric Mod Menu 无问题；运行日志显示 `modmenu 21.0.2` 加载、`ModMenuIntegration` 的 `modmenu` entrypoint 已注册；图标已修正为真正的 PNG。阶段2通过。
+
+#### 11.24.4 阶段3：双客户端/两玩家矩阵（2026-12-01，准备）
+
+- **状态**：阶段3需要第二套 Forge 26.3 客户端；本机只发现一个 dev run 实例，未发现第二套 Forge 安装。实际两玩家矩阵由用户执行。
+- **前置**：专用服务器 `:forge:runServer`（`online-mode=false`、`white-list=false`、25565）；第一客户端 `:forge:runClient`（Dev）；第二套 Forge 26.3-66.1.0 安装（离线用户名 `Dev2`），`Ping-For-It-0.4.2-pfi-beta1-forge-26.3.jar` 放入其 `mods`，连接同一服务器。
+- **不建议**直接再跑一次 `:forge:runClient`：共用 `runs/forge-client` 与 `Dev` 用户名，UUID 冲突会互踢；ForgeGradle 自定义 `client2` run 需要手动补 `mainClass/args/classpath`，本轮未改。
+- **矩阵**：same-target winner（latest arrival；equal-arrival larger marker id；removal/expiry fallback）、取消他人 marker（应失败，自己的可取消）、同 target 多 sender 的 HUD alpha 不累积、跨维度声音/chat、第二客户端断线重连、`RATE_LIMITED`（正常客户端不可达，只源码/单测）、`displayTest` 版本不一致（单客户端看 server list）。
+- **判据**：server 对两个 sender 都记录 `marker created`；winner 颜色/归属切换；取消他人 marker 被拒绝；同 target alpha 不随 sender 数累积；跨维度声音不播但 chat 可见；重连后 channel/config 重发、旧 marker 不残留；双端日志无 pingforit ERROR/FATAL。
+- **证据**：`runs/forge-server/logs/{latest,debug}.log`、`runs/forge-client/logs/...`、第二客户端日志、截图/观察；完整步骤见 `.agents-work/standalone/phase3-matrix.md`。
 - **未验证**：Fabric 实机 ModMenu 配置按钮、配置界面打开/保存；需要安装 ModMenu 21.0.1 后由用户验证。
