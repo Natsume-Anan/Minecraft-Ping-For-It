@@ -1092,7 +1092,7 @@ F7 独立审查至少检查：
 - **仍保留的预期噪声**：`SERVER IS RUNNING IN OFFLINE/INSECURE MODE`（测试用 `online-mode=false`）、`Assets URL ... union`、PerfOS/WMI；不判 FAIL。Forge Version Check 可能因网络超时打印 `Failed to process update information` 的 WARN/堆栈，这是 Forge 的更新检查器，不是本模组；dev 测试可在 `runs/forge-*/config/fml.toml` 设 `versionCheck=false` 关闭。
 #### 11.24.2 Fabric ModMenu 恢复（2026-11-23）
 
-- **改动**：`fabric/build.gradle` 增加 Terraformers Maven 与 `clientCompileOnly("com.terraformersmc:modmenu:${modmenu_version}") { transitive = false }`（26.3 Loom no-remap，无 `mod*` 配置）；`gradle.properties` 增加 `modmenu_version=21.0.1`；`fabric.mod.json` 增加 `entrypoints.modmenu`；`ModMenuIntegration` 从 `mod-source-isolated/fabric/src/main/java` 移回 `fabric/src/client/java`。
-- **artifact 核对**：Terraformers Maven 的 `modmenu-21.0.1.pom` 返回 200；Modrinth `game_versions=[26.3]` 返回 `21.0.1`（jar 862761 B，sha1 `884ab621735264187ccbfc87017cf55bb54d47ee`）。
-- **本地构建边界**：当前网络对 `maven.terraformersmc.com/.../modmenu-21.0.1.jar` 读取超时，Gradle 无法完成 `:fabric:compileClientJava`；因此本轮用 ModMenu 21.0.1 的精确 API 签名 stub 对 `ModMenuIntegration` 做 `javac` 编译验证（EXIT=0）。真实 artifact 的 Gradle 编译留给 IDE/有网环境复跑。
+- **改动**：`fabric/build.gradle` 增加 Terraformers Maven 与 `clientCompileOnly("com.terraformersmc:modmenu:${modmenu_version}") { transitive = false }`（26.3 Loom no-remap，无 `mod*` 配置）；`gradle.properties` 增加 `modmenu_version=21.0.2`；`fabric.mod.json` 增加 `entrypoints.modmenu`；`ModMenuIntegration` 从 `mod-source-isolated/fabric/src/main/java` 移回 `fabric/src/client/java`。
+- **artifact 核对**：用户提供 `modmenu-21.0.2.jar`（864098 B，SHA256 `2C2D1F85F74658F550BF8940FF6625AE529A9DD9A780A2DDE1149DC3832D16EF`），jar 内 `fabric.mod.json` 为 `version=21.0.2`、`minecraft >=26.3-`，已安装到 `runs/fabric-client/mods/`。Terraformers `modmenu-21.0.1.pom` 返回 200；21.0.2 POM 本次网络失败，未核实。
+- **本地构建边界**：Gradle 对 Terraformers artifact 的下载/ Loom split 在本沙箱环境失败，未完成 `:fabric:compileClientJava`；但已用真实 `modmenu-21.0.2.jar` 对 `ModMenuIntegration` 做 `javac` 编译验证（EXIT=0）。Gradle 构建与 Fabric 实机配置界面留给 IDE/有网环境复跑。
 - **未验证**：Fabric 实机 ModMenu 配置按钮、配置界面打开/保存；需要安装 ModMenu 21.0.1 后由用户验证。

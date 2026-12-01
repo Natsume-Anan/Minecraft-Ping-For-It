@@ -53,6 +53,8 @@ dependencies {
     // is simply ignored when ModMenu is absent.
     // 26.3 uses Loom no-remap, so there are no mod* configurations; the
     // client source set consumes the named ModMenu artifact directly.
+    // 26.3 uses Loom no-remap, so there are no mod* configurations; the
+    // client source set consumes the named ModMenu artifact directly.
     clientCompileOnly("com.terraformersmc:modmenu:${modmenu_version}") {
         // Only the ModMenu API classes are needed; its runtime Fabric API
         // dependencies are already supplied by the Fabric API artifact.
