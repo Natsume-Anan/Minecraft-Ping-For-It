@@ -1123,3 +1123,10 @@ F7 独立审查至少检查：
 - **发现并修复**：`MarkerOverlayState.prepare` 会把其他维度的视图也放进 `renderViews`，而 `MarkerHudRenderer` 没有维度过滤；切换维度后可能用旧 `screenPos` 画出别维度的 marker。现在只导出 `view.getDimension() == currentDimension` 的视图。
 - **验证**：`:common:test --tests "nx.pingwheel.common.client.marker.*"` PASS；全量 `:common:test` PASS（BUILD SUCCESSFUL）。
 - **未覆盖**：真实两客户端运行时（需要第二套 Forge 客户端）；`RATE_LIMITED` 需要 modified client，正常客户端不可达。
+
+### 11.25 F7 合并与合并后验证（2026-12-01）
+
+- **合并**：`26.3-Forge` @ `e677b04` 以 **fast-forward** 合入 `26.3`（原 `2954fcf`）；合并后 `26.3` 与 `26.3-Forge` 同头，工作区干净。
+- **合并后验证**：`:common:test --rerun-tasks` **PASS**；`:forge:build` **PASS**；`:neoforge:build` **PASS**（为 `--configure-on-demand` 临时加 `evaluationDependsOn(:common)` 后验证，已回退，不进入提交）。
+- **Fabric/身份门禁**：`:fabric:build` 仍受本沙箱 Loom split 写入限制，未完成；因此 `verifyModIdentity` **未跑**。需要在 IDEA/可写环境补 `:fabric:build` 后再跑 `verifyModIdentity`，确认三端精确 jar 名/身份/services/mixins。
+- **阶段3**：两客户端矩阵仍未实机执行；PR 中标注为待测项。F7 合并本身不受阶段3阻塞。
