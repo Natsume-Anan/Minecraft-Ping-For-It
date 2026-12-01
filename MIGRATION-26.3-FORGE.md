@@ -1095,4 +1095,12 @@ F7 独立审查至少检查：
 - **改动**：`fabric/build.gradle` 增加 Terraformers Maven 与 `clientCompileOnly("com.terraformersmc:modmenu:${modmenu_version}") { transitive = false }`（26.3 Loom no-remap，无 `mod*` 配置）；`gradle.properties` 增加 `modmenu_version=21.0.2`；`fabric.mod.json` 增加 `entrypoints.modmenu`；`ModMenuIntegration` 从 `mod-source-isolated/fabric/src/main/java` 移回 `fabric/src/client/java`。
 - **artifact 核对**：用户提供 `modmenu-21.0.2.jar`（864098 B，SHA256 `2C2D1F85F74658F550BF8940FF6625AE529A9DD9A780A2DDE1149DC3832D16EF`），jar 内 `fabric.mod.json` 为 `version=21.0.2`、`minecraft >=26.3-`，已安装到 `runs/fabric-client/mods/`。Terraformers `modmenu-21.0.1.pom` 返回 200；21.0.2 POM 本次网络失败，未核实。
 - **本地构建边界**：Gradle 对 Terraformers artifact 的下载/ Loom split 在本沙箱环境失败，未完成 `:fabric:compileClientJava`；但已用真实 `modmenu-21.0.2.jar` 对 `ModMenuIntegration` 做 `javac` 编译验证（EXIT=0）。Gradle 构建与 Fabric 实机配置界面留给 IDE/有网环境复跑。
+
+#### 11.24.3 Mod 图标修正（2026-12-01）
+
+- **日志**：Fabric Client 打开 Mods 界面时 Mod Menu 报 `Invalid mod icon for icon source pingforit: icon.png` / `broken icon, loading default icon`；不是 pingforit 功能错误，但会显示默认图标。
+- **根因**：`common/src/main/resources/icon.png` 实际是 JPEG（128x128，文件头 `FF D8 FF E0`，6780 B），扩展名/元数据却声明 `.png`；Mod Menu 的 PNG 图标处理器拒绝。
+- **修正**：Pillow 转为真正的 PNG（128x128 RGBA，29966 B，SHA256 `7e450199aeeb337019f36358e3a508263d670857a95dbb3f9b394850537b8002`），保留 `icon.png` 文件名，三端共用。
+- **构建**：Forge `:forge:build` PASS（jar 847360 B），NeoForge `:neoforge:build` PASS（jar 855291 B）；两者 jar 内 `icon.png` 已核实为同一 PNG。Fabric 的 Gradle 构建仍受本沙箱 Loom split 限制；已把有效 PNG 复制到 `fabric/build/resources/main/icon.png` 供 dev 运行，完整 `:fabric:build` 需在 IDEA/可写环境复跑。
+- **待验证**：Fabric Client 重新打开 Mods 界面应不再出现 `Invalid mod icon`；Forge/Neo 的 Mod 列表图标也应正常。
 - **未验证**：Fabric 实机 ModMenu 配置按钮、配置界面打开/保存；需要安装 ModMenu 21.0.1 后由用户验证。
