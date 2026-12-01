@@ -1114,4 +1114,12 @@ F7 独立审查至少检查：
 - **矩阵**：same-target winner（latest arrival；equal-arrival larger marker id；removal/expiry fallback）、取消他人 marker（应失败，自己的可取消）、同 target 多 sender 的 HUD alpha 不累积、跨维度声音/chat、第二客户端断线重连、`RATE_LIMITED`（正常客户端不可达，只源码/单测）、`displayTest` 版本不一致（单客户端看 server list）。
 - **判据**：server 对两个 sender 都记录 `marker created`；winner 颜色/归属切换；取消他人 marker 被拒绝；同 target alpha 不随 sender 数累积；跨维度声音不播但 chat 可见；重连后 channel/config 重发、旧 marker 不残留；双端日志无 pingforit ERROR/FATAL。
 - **证据**：`runs/forge-server/logs/{latest,debug}.log`、`runs/forge-client/logs/...`、第二客户端日志、截图/观察；完整步骤见 `.agents-work/standalone/phase3-matrix.md`。
-- **未验证**：Fabric 实机 ModMenu 配置按钮、配置界面打开/保存；需要安装 ModMenu 21.0.1 后由用户验证。
+- **阶段2已收口**：ModMenu 21.0.2 已安装、entrypoint 已注册、图标已修复；配置界面由用户在 IDEA 中验证。
+
+#### 11.24.5 阶段3代码审查（2026-12-01）
+
+- **范围**：`ServerCore`、`ServerMarkerStore`、`MarkerWinner`、`ClientMarkerStore`、`MarkerOverlayState`、`MarkerHudRenderer`、`ClientPingRuntime`、`CommonClient`。
+- **通过**：取消他人 marker 走 `removeOwned` 的 owner 校验；winner 为 latest arrival、同 tick 大 MarkerId；HUD 每 TargetKey 只导出 1 个视图；声音按当前维度、chat 不按维度；重连 `close()` 清空 marker/name/overlay；服务端 `RATE_LIMITED` 发送 reject。
+- **发现并修复**：`MarkerOverlayState.prepare` 会把其他维度的视图也放进 `renderViews`，而 `MarkerHudRenderer` 没有维度过滤；切换维度后可能用旧 `screenPos` 画出别维度的 marker。现在只导出 `view.getDimension() == currentDimension` 的视图。
+- **验证**：`:common:test --tests "nx.pingwheel.common.client.marker.*"` PASS；全量 `:common:test` PASS（BUILD SUCCESSFUL）。
+- **未覆盖**：真实两客户端运行时（需要第二套 Forge 客户端）；`RATE_LIMITED` 需要 modified client，正常客户端不可达。
