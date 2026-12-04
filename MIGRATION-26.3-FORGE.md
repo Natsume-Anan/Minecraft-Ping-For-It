@@ -955,8 +955,8 @@ F7 独立审查至少检查：
 
 | 项 | 状态 | 说明 |
 | --- | --- | --- |
-| F7 合并 `26.3-Forge` → `26.3` | 未执行 | 按用户 2026-11-21 要求先不合并；独立审查 PASS、P2-2 已补 |
-| 合并后复验 | 未做 | 合并后重跑 `:common:test` 与 `verifyModIdentity`，并确认 `26.3` 头与 `26.3-Forge` 一致 |
+| F7 合并 `26.3-Forge` → `26.3` | 已执行（2026-12-01） | fast-forward；合并后 `26.3` 与 `26.3-Forge` 同头（发布信息提交 `d349dc1`） |
+| 合并后复验 | 已通过（2026-12-04） | `:common:test`、`:forge:build`、`:neoforge:build`、`:fabric:build` 通过；用户实跑 `verifyModIdentity` BUILD SUCCESSFUL（三端身份/精确 jar 校验通过） |
 
 #### 11.23.2 Forge P3 后续（5 项，未修）
 
@@ -985,13 +985,12 @@ F7 独立审查至少检查：
 #### 11.23.4 NeoForge / Fabric 延后项
 
 - **NeoForge N7**：`CreateDoorPresentationResolver` 之外，`CreateContraptionRaycast*`、`CreateEntityOutline*`、`CreateFlywheelGeometryAdapter`、`CreateLargeWaterWheelPresentationResolver`、`CreateVisualizationManagerMixin`、`NeoForgeWorldAwareBlockModelOutlineAdapter` 及 3 个测试仍在 `mod-source-isolated/neoforge`；26.3 无 Create/Flywheel artifact，需单独立项。
-- **Fabric**：`ModMenuIntegration`、`FabricWorldAwareBlockModelOutlineAdapter` 仍在 `mod-source-isolated/fabric`；Fabric 无配置界面（P3-11）；Fabric 多人/可选集成未验证。
+- **Fabric**：`ModMenuIntegration` 已恢复到 `fabric/src/client/java` 并注册 `modmenu` entrypoint（21.0.2）；`FabricWorldAwareBlockModelOutlineAdapter` 仍在 `mod-source-isolated/fabric`；Fabric 多人/可选集成未验证。
 
 #### 11.23.5 文档 / 发布卫生
 
-- `README.md:10-13` 仍写 `Minecraft: 1.21.1`、`Java: 21`；`:87-90` 仍说安装 `1.21.1`、`JDK 21`，与 26.3 / Java 25 不符。
-- `docs/compatibility.md:5` 仍写 “targets Minecraft **1.21.1**”；该文本在 `26.3` 基线上也存在，属迁移前遗留，不是 Forge 引入。
-- `CHANGELOG.md` 仍是 “Unreleased”，没有 Forge 26.3 条目；无 checksums、无 CI。
+- `README.md`、`docs/compatibility.md`、`CHANGELOG.md` 的 26.3/Java 25/Gradle JVM 25 信息已更新（`d349dc1`）；`CHANGELOG` 已补 Forge 26.3 条目。
+- 剩余 `docs/` 的 1.21.1 引用见待授权清单 `.agents-work/release/doc-1211-audit.md`；无 checksums、无 CI。
 - `docs/` 修改需要显式文档授权；README 是否按产品文档处理需用户确认。
 
 #### 11.23.6 代码 / 测试卫生
@@ -1128,5 +1127,5 @@ F7 独立审查至少检查：
 
 - **合并**：`26.3-Forge` @ `e677b04` 以 **fast-forward** 合入 `26.3`（原 `2954fcf`）；合并后 `26.3` 与 `26.3-Forge` 同头，工作区干净。
 - **合并后验证**：`:common:test --rerun-tasks` **PASS**；`:forge:build` **PASS**；`:neoforge:build` **PASS**（为 `--configure-on-demand` 临时加 `evaluationDependsOn(:common)` 后验证，已回退，不进入提交）。
-- **编译门禁（2026-12-04 用户实跑）**：三端 jar 已生成：Fabric **852018 B**、Forge **847382 B**、NeoForge **855301 B**；用户确认 `:fabric:build` 编译通过。`:common:test`、`:forge:build`、`:neoforge:build` 在前一轮合并后已 PASS。`verifyModIdentity` 仍待用户在 PowerShell/JDK 25 补跑；本沙箱尝试失败于 Gradle wrapper lock 权限（不是身份校验失败）。
+- **编译/身份门禁（2026-12-04 用户实跑）**：三端 jar：Fabric **852018 B**、Forge **847382 B**、NeoForge **855301 B**；`:common:test`、`:forge:build`、`:neoforge:build`、`:fabric:build` 通过。用户实跑 `verifyModIdentity` 输出 `fabric/forge/neoforge jars carry the Ping For It identity`，**BUILD SUCCESSFUL**；F7 收口门禁完成。
 - **阶段3**：两客户端矩阵仍未实机执行；PR 中标注为待测项。F7 合并本身不受阶段3阻塞。
