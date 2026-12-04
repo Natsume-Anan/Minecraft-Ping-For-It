@@ -1128,5 +1128,5 @@ F7 独立审查至少检查：
 
 - **合并**：`26.3-Forge` @ `e677b04` 以 **fast-forward** 合入 `26.3`（原 `2954fcf`）；合并后 `26.3` 与 `26.3-Forge` 同头，工作区干净。
 - **合并后验证**：`:common:test --rerun-tasks` **PASS**；`:forge:build` **PASS**；`:neoforge:build` **PASS**（为 `--configure-on-demand` 临时加 `evaluationDependsOn(:common)` 后验证，已回退，不进入提交）。
-- **Fabric/身份门禁**：`:fabric:build` 仍受本沙箱 Loom split 写入限制，未完成；因此 `verifyModIdentity` **未跑**。需要在 IDEA/可写环境补 `:fabric:build` 后再跑 `verifyModIdentity`，确认三端精确 jar 名/身份/services/mixins。
+- **编译门禁（2026-12-04 用户实跑）**：三端 jar 已生成：Fabric **852018 B**、Forge **847382 B**、NeoForge **855301 B**；用户确认 `:fabric:build` 编译通过。`:common:test`、`:forge:build`、`:neoforge:build` 在前一轮合并后已 PASS。`verifyModIdentity` 仍待用户在 PowerShell/JDK 25 补跑；本沙箱尝试失败于 Gradle wrapper lock 权限（不是身份校验失败）。
 - **阶段3**：两客户端矩阵仍未实机执行；PR 中标注为待测项。F7 合并本身不受阶段3阻塞。
